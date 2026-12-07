@@ -4,7 +4,7 @@ GameTest Core is an Apache 2.0 developer preview for running repeatable controll
 
 ## Try the Beacon demo
 
-Install Python 3.12 or newer. Download the source ZIP, the Python wheel, and the Beacon demo ZIP from [the v0.1.0.dev1 assets](https://github.com/JakeLabs-Dev/jakelabs-gametest-core/releases/tag/v0.1.0.dev1). Use the release asset named `gametest-core-0.1.0.dev1-source.zip`. Extract the two ZIPs beside the wheel so you have sibling folders named `jakelabs-gametest-core` and `beacon-demo`. Open a terminal in `jakelabs-gametest-core`.
+Install Python 3.12 or newer. Download the source ZIP, the Python wheel, and the Beacon demo ZIP from [the v0.1.0.dev2 assets](https://github.com/JakeLabs-Dev/jakelabs-gametest-core/releases/tag/v0.1.0.dev2). Use the release asset named `gametest-core-0.1.0.dev2-source.zip`. Extract the two ZIPs beside the wheel so you have sibling folders named `jakelabs-gametest-core` and `beacon-demo`. Open a terminal in `jakelabs-gametest-core`.
 
 ```text
 python -m venv .venv
@@ -13,7 +13,7 @@ python -m venv .venv
 Activate the environment with `./.venv/Scripts/Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Then run:
 
 ```text
-python -m pip install --no-index ../jakelabs_gametest_core-0.1.0.dev1-py3-none-any.whl
+python -m pip install --no-index ../jakelabs_gametest_core-0.1.0.dev2-py3-none-any.whl
 python -I -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json
 python -I -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json --replay ../beacon-demo
 python -I -m jakelabs_gametest.scenario qa/scenarios/core_controller_demo.json --timeline ../beacon-demo/input-timeline.csv

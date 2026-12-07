@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jakelabs-gametest-core"
-version = "0.1.0.dev1"
-description = "Private preview of repeatable controller and gameplay evidence tools"
+version = "0.1.0.dev2"
+description = "Repeatable controller scenarios and gameplay evidence tools"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

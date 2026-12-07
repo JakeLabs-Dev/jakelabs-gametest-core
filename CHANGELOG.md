@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0.dev2 developer preview
 
 - Provide a wheel-based quickstart and a feedback template for the public Beacon preview.
 - Add a driver-free game integration example with an observable failure and controller timeline replay.
