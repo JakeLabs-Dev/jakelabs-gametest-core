@@ -27,7 +27,7 @@ We welcome reports from first-time testers, including successful runs. Tell us w
 
 ## Test your own game
 
-Follow the [door integration example](examples/README.md) to define a scenario, connect an input adapter, and check an outcome reported by the game.
+Follow the [door integration example](examples/README.md) to define a scenario, connect an input adapter, and check an outcome reported by the game. The [platformer example](examples/README.md#test-a-platformers-movement) adds walking, jumping, crouching, and an exit interaction.
 
 ## Capture your own evidence
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add a driver-free platformer movement test with an ignored-jump regression.
+
 ## 0.1.0.dev2 developer preview
 
 - Provide a wheel-based quickstart and a feedback template for the public Beacon preview.

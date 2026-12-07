@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "example.platformer-movement",
+  "revision": 1,
+  "actor": "Platformer test pad",
+  "deadline_ms": 1200,
+  "pulses": [
+    {"at_ms": 40, "hold_ms": 60, "buttons": [], "left_stick": [-1, 0]},
+    {"at_ms": 140, "hold_ms": 240, "buttons": [], "left_stick": [1, 0]},
+    {"at_ms": 400, "hold_ms": 280, "buttons": [1], "left_stick": [1, 0]},
+    {"at_ms": 720, "hold_ms": 220, "buttons": [], "left_stick": [1, -1]},
+    {"at_ms": 980, "hold_ms": 40, "buttons": [2], "left_stick": [0, 0]}
+  ],
+  "expected_states": [
+    {"at_ms": 0, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 40, "buttons": [], "left_stick": [-1, 0]},
+    {"at_ms": 100, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 140, "buttons": [], "left_stick": [1, 0]},
+    {"at_ms": 380, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 400, "buttons": [1], "left_stick": [1, 0]},
+    {"at_ms": 680, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 720, "buttons": [], "left_stick": [1, -1]},
+    {"at_ms": 940, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 980, "buttons": [2], "left_stick": [0, 0]},
+    {"at_ms": 1020, "buttons": [], "left_stick": [0, 0]}
+  ]
+}
