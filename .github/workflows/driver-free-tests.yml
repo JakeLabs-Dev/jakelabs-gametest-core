@@ -24,3 +24,5 @@ jobs:
         run: python -B -S -m unittest discover -q
       - name: Run the original Beacon demo
         run: python -B -S -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json
+      - name: Run the game integration example
+        run: python -B -S -m examples.door_test

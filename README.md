@@ -10,7 +10,7 @@ Install Python 3.12 or newer. Download the source ZIP, the Python wheel, and the
 python -m venv .venv
 ```
 
-Activate the environment with `..venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Then run:
+Activate the environment with `./.venv/Scripts/Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Then run:
 
 ```text
 python -m pip install --no-index ../jakelabs_gametest_core-0.1.0.dev1-py3-none-any.whl
@@ -24,6 +24,10 @@ Expect each command after installation to report `PASS`. The demo checks both mo
 ## Share your results
 
 We welcome reports from first-time testers, including successful runs. Tell us which check you reached, where setup was unclear, and what you would test in your own game. Include your OS, Python version, and any relevant terminal output. [Share your Beacon demo results](https://github.com/JakeLabs-Dev/jakelabs-gametest-core/issues/new?template=beacon_demo_feedback.md) or see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Test your own game
+
+Follow the [door integration example](examples/README.md) to define a scenario, connect an input adapter, and check an outcome reported by the game.
 
 ## Capture your own evidence
 

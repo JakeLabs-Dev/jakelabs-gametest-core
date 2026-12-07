@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "example.open-door",
+  "revision": 1,
+  "actor": "Door test pad",
+  "deadline_ms": 250,
+  "pulses": [
+    {"at_ms": 50, "hold_ms": 100, "buttons": [1], "left_stick": [0, 0]}
+  ],
+  "expected_states": [
+    {"at_ms": 0, "buttons": [], "left_stick": [0, 0]},
+    {"at_ms": 50, "buttons": [1], "left_stick": [0, 0]},
+    {"at_ms": 150, "buttons": [], "left_stick": [0, 0]}
+  ]
+}
