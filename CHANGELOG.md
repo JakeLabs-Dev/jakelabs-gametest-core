@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0.dev4 input overlay preview
 
 - Show live keyboard and SDL controller inputs in the platformer with Xbox and PlayStation layouts.
 
