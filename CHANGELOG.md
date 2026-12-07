@@ -4,6 +4,7 @@
 
 - Add a driver-free platformer movement test with an ignored-jump regression.
 - Export observed platformer controller states and game positions for replay overlays.
+- Add a playable desktop platformer and a timestamped bug report bundle.
 
 ## 0.1.0.dev2 developer preview
 

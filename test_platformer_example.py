@@ -2,7 +2,9 @@
 
 import unittest
 
-from examples.platformer_test import Platformer, run_level
+from examples.platformer_game import Platformer
+from examples.platformer_report import first_failure
+from examples.platformer_test import capture_run, run_level
 
 
 class PlatformerExampleTests(unittest.TestCase):
@@ -36,3 +38,13 @@ class PlatformerExampleTests(unittest.TestCase):
         self.assertIn((420, 0, ((1,), (1, 0))), frames)
         self.assertIn((1000, -20, ((2,), (0, 0))), frames)
         self.assertEqual(frames[-1], (1020, -20, ((), (0.0, 0.0))))
+
+    def test_bug_report_marks_first_fall_and_clip_time(self):
+        capture = capture_run(Platformer(ignore_jump=True))
+
+        failure = first_failure(capture["frames"])
+
+        self.assertEqual(failure["check"], "Avoid falling")
+        self.assertEqual(failure["elapsed_ms"], 540)
+        self.assertEqual(failure["video_seconds"], 5.625)
+        self.assertEqual(failure["buttons"], (1,))

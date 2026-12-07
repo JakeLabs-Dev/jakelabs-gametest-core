@@ -38,3 +38,22 @@ The test walks left and right, jumps and lands across a gap, crouches through a 
 [The example code](platformer_test.py) advances the game in 20 ms steps between controller changes. For your own game, keep the controller schedule and the gameplay checks independent. Read the jump landing, crouch clearance, and exit state from your game or its recorded frames.
 
 To export the controller overlay data, add `--trace platformer-trace.json`. The trace contains the committed button codes, left-stick axes, and game state at each simulation step, followed by the final neutral release. Button 1 is Jump and button 2 is Interact in this example. Use a new filename for each run.
+
+## Play the desktop build and export a report
+
+From the repository root:
+
+```text
+python -m examples.platformer_game
+python -m examples.platformer_game --no-jump
+```
+
+The desktop window uses Python Tk. Use the arrow keys to walk and crouch, Space to jump, E to open the exit, and R to restart. The playable game and driver-free test share the same level and physics. The automated test supplies controller states directly to the game model.
+
+To create an evidence bundle, install the optional `.[video]` extra and use an FFmpeg build with the `libopenh264` encoder. Run:
+
+```text
+python -m examples.platformer_report platformer-bug.zip
+```
+
+Use `--ffmpeg /path/to/ffmpeg` if the tool is outside PATH. The exporter reruns the broken-jump test and creates a new ZIP. Extract it and open `report.html` to see expected and observed behavior, the first fall in test time, and the link to that moment in the clip. The ZIP also contains the controller trace, test scenario, and playable game source.
