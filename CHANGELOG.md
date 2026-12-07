@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.1.0.dev1 private preview
+## Unreleased
+
+- Provide a wheel-based quickstart and a feedback template for the public Beacon preview.
+
+## 0.1.0.dev1 public preview
 
 - Apply Apache 2.0 to GameTest Core and include the license and copyright notice in its package.
 

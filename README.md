@@ -1,41 +1,50 @@
 # JakeLabs GameTest Core
 
-Private preview for owner review. The preview uses original Beacon demo assets and synthetic controller inputs. GameTest Core is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for copyright attribution. The repository is still a local preview.
+GameTest Core is an Apache 2.0 developer preview for running repeatable controller scenarios and verifying outcomes from captured gameplay. The original Beacon demo moves a player to a beacon, activates it, and reaches an exit. You can check the submitted controller states and the captured game frames separately.
 
-GameTest Core runs repeatable controller scenarios, records input evidence, and checks gameplay outcomes from observations. The included Beacon demo moves to a beacon, lights it, and reaches an exit. Controller telemetry and visual evidence can be checked separately.
+## Try the Beacon demo
 
-## Run the demo
+Install Python 3.12 or newer. Download the source ZIP, the Python wheel, and the Beacon demo ZIP from [the v0.1.0.dev1 assets](https://github.com/JakeLabs-Dev/jakelabs-gametest-core/releases/tag/v0.1.0.dev1). Use the release asset named `gametest-core-0.1.0.dev1-source.zip`. Extract the two ZIPs beside the wheel so you have sibling folders named `jakelabs-gametest-core` and `beacon-demo`. Open a terminal in `jakelabs-gametest-core`.
 
-From the preview source directory, use Python 3.12 or newer:
-
-```powershell
+```text
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\jakelabs-beacon.exe qa\scenarios\core_controller_demo.json
 ```
 
-On Linux or macOS, use `.venv/bin/python` and `.venv/bin/jakelabs-beacon`. The base package has no runtime dependencies. The driver-free run and frame replay use only the standard library.
+Activate the environment with `..venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a POSIX shell. Then run:
 
-```powershell
-.\.venv\Scripts\jakelabs-beacon.exe qa\scenarios\core_controller_demo.json --capture beacon-evidence
-.\.venv\Scripts\jakelabs-beacon.exe qa\scenarios\core_controller_demo.json --replay beacon-evidence --json
-.\.venv\Scripts\jakelabs-gametest.exe qa\scenarios\core_controller_demo.json --write-timeline demo-inputs.csv
-.\.venv\Scripts\jakelabs-gametest.exe qa\scenarios\core_controller_demo.json --timeline demo-inputs.csv
+```text
+python -m pip install --no-index ../jakelabs_gametest_core-0.1.0.dev1-py3-none-any.whl
+python -I -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json
+python -I -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json --replay ../beacon-demo
+python -I -m jakelabs_gametest.scenario qa/scenarios/core_controller_demo.json --timeline ../beacon-demo/input-timeline.csv
 ```
 
-Use new paths for evidence. The commands exit with 0 for pass, 1 for failure, and 2 for unverified evidence. The input scenario uses a simulated clock by default. The Beacon replay checks movement and activation from recorded pixels.
+Expect each command after installation to report `PASS`. The demo checks both moves, beacon activation, exit arrival, and neutral controls. The frame replay verifies the route and objective from the saved pixels. The input replay checks the submitted controller timeline. These steps use an original demo, Python's standard library, and a simulated controller. They require no commercial game or driver.
+
+## Share your results
+
+We welcome reports from first-time testers, including successful runs. Tell us which check you reached, where setup was unclear, and what you would test in your own game. Include your OS, Python version, and any relevant terminal output. [Share your Beacon demo results](https://github.com/JakeLabs-Dev/jakelabs-gametest-core/issues/new?template=beacon_demo_feedback.md) or see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Capture your own evidence
+
+```text
+python -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json --capture beacon-evidence
+python -m jakelabs_gametest.demo qa/scenarios/core_controller_demo.json --replay beacon-evidence --json
+python -m jakelabs_gametest.scenario qa/scenarios/core_controller_demo.json --write-timeline demo-inputs.csv
+python -m jakelabs_gametest.scenario qa/scenarios/core_controller_demo.json --timeline demo-inputs.csv
+```
+
+Use new paths for captures. The commands use exit code 0 for pass, 1 for failure, and 2 for unverified evidence. The input scenario uses a simulated clock by default.
 
 ## Optional adapters
 
-- Install `.[video]` for AVI capture and replay. Pass `--capture-avi <parent-directory>` to record the original rendered demo through the shared recording worker.
-- On Windows, install `.[windows]` and use `--windows` for the live Beacon test. It requires an existing working ViGEmBus installation and an available XInput slot. Review [the upstream retirement notice](https://docs.nefarius.at/projects/ViGEm/End-of-Life/) before configuring a new machine. When installing the extra in PowerShell, set `$env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'` for that shell so installation does not invoke a driver installer. Keep the demo window focused. The driver is external to the preview.
+- Install `.[video]` for AVI capture and replay. Pass `--capture-avi <parent-directory>` to record the rendered demo through the shared recording worker.
+- On Windows, install `.[windows]` and pass `--windows` for a live test with a dedicated virtual controller. It requires an existing working ViGEmBus installation and an available XInput slot. Review [the upstream retirement notice](https://docs.nefarius.at/projects/ViGEm/End-of-Life/) before configuring a new machine. In PowerShell, set `$env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'` before installing the extra to skip the bundled driver installer. Keep the demo window focused.
 
 ## Run the tests
 
-From the preview source directory:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -v
+```text
+python -B -S -m unittest discover -v
 ```
 
-The tests use synthetic data. They cover input timing and neutral release, recorded evidence, a failed gameplay objective, and invalid frame references.
+The tests cover input timing, neutral release, frame replay, failed game objectives, and invalid references. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for license and attribution.
