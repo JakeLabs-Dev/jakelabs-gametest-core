@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jakelabs-gametest-core"
+version = "0.1.0.dev0"
+description = "Private preview of repeatable controller and gameplay evidence tools"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+video = ["numpy>=1.26,<3", "opencv-python-headless>=4.10,<5"]
+windows = ["vgamepad>=0.1,<1; sys_platform == 'win32'"]
+
+[project.scripts]
+jakelabs-gametest = "jakelabs_gametest.scenario:main"
+jakelabs-beacon = "jakelabs_gametest.demo:main"
+
+[tool.setuptools]
+packages = ["jakelabs_gametest"]
+include-package-data = false
