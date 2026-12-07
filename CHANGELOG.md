@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add a driver-free platformer movement test with an ignored-jump regression.
+- Export observed platformer controller states and game positions for replay overlays.
 
 ## 0.1.0.dev2 developer preview
 

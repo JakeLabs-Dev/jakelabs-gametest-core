@@ -24,3 +24,15 @@ class PlatformerExampleTests(unittest.TestCase):
         self.assertEqual(results["Controller timeline"], "PASS")
         self.assertEqual(results["Jump and land"], "FAIL")
         self.assertTrue(game.fell)
+
+    def test_trace_reports_buttons_even_when_the_game_ignores_them(self):
+        frames = []
+
+        def observe(elapsed_ms, game, state):
+            frames.append((elapsed_ms, game.height, state))
+
+        run_level(Platformer(ignore_jump=True), observe=observe)
+
+        self.assertIn((420, 0, ((1,), (1, 0))), frames)
+        self.assertIn((1000, -20, ((2,), (0, 0))), frames)
+        self.assertEqual(frames[-1], (1020, -20, ((), (0.0, 0.0))))

@@ -100,11 +100,13 @@ def run_level(game, *, observe=None):
             game.step(pad.state)
             tick += STEP_MS
             if observe is not None:
-                observe(tick, game)
+                observe(tick, game, pad.state)
 
     if observe is not None:
-        observe(tick, game)
+        observe(tick, game, pad.state)
     events, checks = execute(scenario, pad, wait_until=advance)
+    if observe is not None:
+        observe(tick, game, pad.state)
     recorded = ((seconds, json.loads(detail)) for seconds, _, detail in events)
     checks["Controller timeline"] = compare_states(scenario, recorded)
     checks.update(game.checks())
@@ -116,8 +118,36 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-jump", action="store_true", help="Simulate a regression that ignores jump input")
     parser.add_argument("--json", action="store_true", help="Emit the report as JSON")
+    parser.add_argument("--trace", type=Path, help="Save controller and game states to a new JSON file")
     args = parser.parse_args()
-    report = run_level(Platformer(ignore_jump=args.no_jump))
+    frames = []
+
+    def record_frame(elapsed_ms, game, state):
+        buttons, stick = state
+        frames.append({
+            "elapsed_ms": elapsed_ms,
+            "x": game.x,
+            "height": game.height,
+            "crouching": game.crouching,
+            "fell": game.fell,
+            "finished": game.finished,
+            "buttons": buttons,
+            "left_stick": stick,
+        })
+
+    game = Platformer(ignore_jump=args.no_jump)
+    report = run_level(game, observe=record_frame if args.trace is not None else None)
+    if args.trace is not None:
+        try:
+            with args.trace.open("x", encoding="utf-8") as stream:
+                report["evidence"]["trace"] = args.trace.name
+                json.dump({"frames": frames, "report": report}, stream, indent=2)
+                stream.write("\n")
+        except OSError as exc:
+            report["evidence"].pop("trace", None)
+            report["checks"].append({"name": "Save trace", "status": "UNVERIFIED", "detail": str(exc)})
+            if report["status"] == "PASS":
+                report["status"] = "UNVERIFIED"
     return print_report(report, as_json=args.json)
 
 

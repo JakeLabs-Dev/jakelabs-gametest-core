@@ -36,3 +36,5 @@ python -B -m examples.platformer_test --no-jump
 The test walks left and right, jumps and lands across a gap, crouches through a low tunnel, and opens the exit. With `--no-jump`, the game ignores the jump button and the player falls. The gameplay checks fail while all 11 controller transitions still pass. Add `--json` to either command to get a machine-readable report. The normal run exits with code 0 and the broken run exits with code 1.
 
 [The example code](platformer_test.py) advances the game in 20 ms steps between controller changes. For your own game, keep the controller schedule and the gameplay checks independent. Read the jump landing, crouch clearance, and exit state from your game or its recorded frames.
+
+To export the controller overlay data, add `--trace platformer-trace.json`. The trace contains the committed button codes, left-stick axes, and game state at each simulation step, followed by the final neutral release. Button 1 is Jump and button 2 is Interact in this example. Use a new filename for each run.
