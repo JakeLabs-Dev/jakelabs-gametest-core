@@ -1,6 +1,6 @@
 # JakeLabs GameTest Core
 
-Private preview for owner review. The preview uses original Beacon demo assets and synthetic controller inputs. Project licensing and redistribution are pending owner approval.
+Private preview for owner review. The preview uses original Beacon demo assets and synthetic controller inputs. GameTest Core is licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for copyright attribution. The repository is still a local preview.
 
 GameTest Core runs repeatable controller scenarios, records input evidence, and checks gameplay outcomes from observations. The included Beacon demo moves to a beacon, lights it, and reaches an exit. Controller telemetry and visual evidence can be checked separately.
 

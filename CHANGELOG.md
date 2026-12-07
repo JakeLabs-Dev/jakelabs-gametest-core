@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0.dev1 private preview
+
+- Apply Apache 2.0 to GameTest Core and include the license and copyright notice in its package.
+
 ## 0.1.0.dev0 private preview
 
 - Add deterministic controller scenarios, neutral release, and timeline validation.

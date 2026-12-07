@@ -8,4 +8,4 @@ This preview is for private review. Coordinate patches with the project owner th
 - Describe optional hardware, platform, and dependency assumptions. Keep the base runner usable without them.
 - Identify any third-party code or assets used and where their terms can be reviewed.
 
-Maintainer workflow, contribution terms, and the project license require owner review before public contributions begin.
+Core is licensed under [Apache 2.0](LICENSE). Public contribution workflows await the maintainer's approval.
