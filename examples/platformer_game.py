@@ -2,13 +2,16 @@
 
 import argparse
 
+if __package__:
+    from .platformer_input import INTERACT, JUMP, NEUTRAL, ControllerReader, combine_inputs, controller_labels, keyboard_state
+else:
+    from platformer_input import INTERACT, JUMP, NEUTRAL, ControllerReader, combine_inputs, controller_labels, keyboard_state
+
 
 STEP_MS = 20
 GAP = (90, 130)
 TUNNEL = (170, 195)
 EXIT = 200
-JUMP = 1
-INTERACT = 2
 
 
 class Platformer:
@@ -114,71 +117,151 @@ def level_shapes(*, x, height, crouching, fell, finished):
     )
 
 
-def keyboard_state(keys):
-    """Map keyboard keys to the same state shape used by the simulated pad."""
-    horizontal = int("right" in keys) - int("left" in keys)
-    vertical = -int("down" in keys)
-    buttons = tuple(code for key, code in (("space", JUMP), ("e", INTERACT)) if key in keys)
-    return buttons, (horizontal, vertical)
-
-
 class PlatformerWindow:
-    def __init__(self, root, *, ignore_jump=False):
+    def __init__(self, root, *, ignore_jump=False, controller=None):
         from tkinter import Canvas, Label
 
         self.root = root
         self.ignore_jump = ignore_jump
         self.game = Platformer(ignore_jump=ignore_jump)
         self.keys = set()
+        self.focused = True
+        self.restart_held = False
+        self.controller = controller if controller is not None else ControllerReader()
         root.title("JakeLabs GameTest Core | Platformer")
         root.configure(bg="#172326")
         root.resizable(False, False)
         Label(root, text="JakeLabs GameTest Core", bg="#172326", fg="#48d8c5",
-              font=("Segoe UI", 19, "bold"), anchor="w").pack(fill="x", padx=20, pady=(14, 8))
-        self.canvas = Canvas(root, width=960, height=464, bg=PALETTE["field"], highlightthickness=0)
+              font=("Segoe UI", 19, "bold"), anchor="w").pack(fill="x", padx=20, pady=(12, 7))
+        self.canvas = Canvas(root, width=960, height=348, bg=PALETTE["field"], highlightthickness=0)
         self.canvas.pack(padx=20)
         self.status = Label(root, bg="#172326", fg="#e4eeef", anchor="w", font=("Segoe UI", 11))
-        self.status.pack(fill="x", padx=20, pady=(10, 4))
-        Label(root, text="Arrow keys: move and crouch   Space: jump   E: interact   R: restart",
-              bg="#172326", fg="#b4c5c8", anchor="w", font=("Segoe UI", 10)).pack(fill="x", padx=20, pady=(0, 14))
-        root.bind("<KeyPress>", self.press)
-        root.bind("<KeyRelease>", self.release)
-        root.bind("<FocusOut>", lambda _event: self.keys.clear())
-        root.bind("<Escape>", lambda _event: root.destroy())
+        self.status.pack(fill="x", padx=20, pady=(6, 4))
+        self.overlay = Canvas(root, width=960, height=204, bg="#172326", highlightthickness=0)
+        self.overlay.pack(padx=20, pady=(0, 10))
+        root.bind("<KeyPress>", lambda event: self.keys.add(event.keysym.lower()))
+        root.bind("<KeyRelease>", lambda event: self.keys.discard(event.keysym.lower()))
+        root.bind("<FocusIn>", lambda _event: self.set_focus(True))
+        root.bind("<FocusOut>", lambda _event: self.set_focus(False))
+        root.bind("<Escape>", lambda _event: self.close())
+        root.protocol("WM_DELETE_WINDOW", self.close)
         self.tick()
 
-    def press(self, event):
-        key = event.keysym.lower()
-        if key == "r":
-            self.game = Platformer(ignore_jump=self.ignore_jump)
-        else:
-            self.keys.add(key)
+    def set_focus(self, focused):
+        self.focused = focused
+        if not focused:
+            self.keys.clear()
 
-    def release(self, event):
-        self.keys.discard(event.keysym.lower())
+    def close(self):
+        self.controller.close()
+        self.root.destroy()
 
     def tick(self):
-        self.game.step(keyboard_state(self.keys))
-        self.draw()
+        pad = self.controller.poll()
+        restart = "r" in self.keys or (pad is not None and "start" in pad.buttons)
+        if self.focused:
+            if restart and not self.restart_held:
+                self.game = Platformer(ignore_jump=self.ignore_jump)
+            else:
+                self.game.step(combine_inputs(keyboard_state(self.keys), pad.movement() if pad else NEUTRAL))
+        self.restart_held = restart
+        self.draw(pad)
         self.root.after(STEP_MS, self.tick)
 
-    def draw(self):
+    def draw(self, pad=None):
         game = self.game
         self.canvas.delete("all")
         shapes = level_shapes(x=game.x, height=game.height, crouching=game.crouching,
                               fell=game.fell, finished=game.finished)
         for left, top, right, bottom, shade in shapes:
-            self.canvas.create_rectangle(left * 4, top * 4, right * 4, bottom * 4,
+            self.canvas.create_rectangle(left * 4, top * 3, right * 4, bottom * 3,
                                          fill=PALETTE[shade], outline="")
         for x, y, text in ((110, 103, "Gap"), (181, 67, "Low tunnel"), (204, 69, "Exit")):
-            self.canvas.create_text(x * 4, y * 4, text=text, fill="#b4c5c8", font=("Segoe UI", 11))
-        status = "Course completed. Press R to play again." if game.finished else (
-            "The player fell into the pit. Press R to retry." if game.fell else
+            self.canvas.create_text(x * 4, y * 3, text=text, fill="#b4c5c8", font=("Segoe UI", 11))
+        status = "Course completed. Press R or menu to play again." if game.finished else (
+            "The player fell into the pit. Press R or menu to retry." if game.fell else
             "Reach the exit. Jump over the gap and crouch under the tunnel."
         )
         if game.ignore_jump:
             status = "Broken-jump build  |  " + status
         self.status.configure(text=status)
+        self.draw_inputs(pad)
+
+    def draw_inputs(self, pad):
+        canvas = self.overlay
+        canvas.delete("all")
+        accent = PALETTE["trim"]
+        muted = "#b4c5c8"
+        backdrop = "#26383b"
+        key_fill = "#172326"
+
+        def text(x, y, label, shade=muted, size=10):
+            canvas.create_text(x, y, text=label, fill=shade, anchor="w", font=("Segoe UI", size))
+
+        def tile(x, y, width, label, active):
+            canvas.create_rectangle(x, y, x + width, y + 29, fill=accent if active else key_fill, outline="")
+            canvas.create_text(x + width / 2, y + 14, text=label, fill=key_fill if active else muted,
+                               font=("Segoe UI Symbol", 10, "bold"))
+
+        canvas.create_rectangle(0, 0, 321, 203, fill=backdrop, outline="")
+        canvas.create_rectangle(337, 0, 959, 203, fill=backdrop, outline="")
+        text(15, 19, "Keyboard", PALETTE["player"], 13)
+        text(16, 49, "Move and crouch")
+        for x, label, key in ((16, "←", "left"), (59, "→", "right"), (102, "↓", "down"),
+                              (160, "A", "a"), (203, "D", "d"), (246, "S", "s")):
+            tile(x, 66, 38, label, key in self.keys)
+        for x, width, label, key in ((16, 92, "Space", "space"), (119, 62, "E", "e"), (192, 92, "R", "r")):
+            tile(x, 114, width, label, key in self.keys)
+        for x, label in ((16, "Jump"), (119, "Interact"), (192, "Restart")):
+            text(x, 168, label)
+
+        family = pad.family if pad else "Gamepad"
+        buttons = pad.buttons if pad else frozenset()
+        labels = controller_labels(family, pad.name if pad else "")
+        text(352, 19, family + " controller", PALETTE["player"], 13)
+        name = pad.name if pad else self.controller.status
+        canvas.create_text(353, 43, text=name, anchor="w", width=340, fill=muted, font=("Segoe UI", 10))
+        if pad is not None:
+            text(699, 19, f"{labels[0]}  Jump  |  {labels[1]}  Interact", accent)
+            text(699, 43, f"{labels[9]}  Restart")
+        else:
+            text(699, 19, "Keyboard is ready")
+        shell = "#3b5759"
+        canvas.create_oval(535, 68, 807, 175, fill=shell, outline="")
+        canvas.create_oval(539, 98, 617, 187, fill=shell, outline="")
+        canvas.create_oval(728, 98, 804, 187, fill=shell, outline="")
+
+        def stick(x, y, axes, pressed):
+            canvas.create_oval(x - 22, y - 22, x + 22, y + 22, fill=key_fill, outline="")
+            dx, dy = axes[0] * 12, -axes[1] * 12
+            canvas.create_oval(x + dx - 8, y + dy - 8, x + dx + 8, y + dy + 8,
+                               fill=accent if pressed or any(axes) else muted, outline="")
+
+        left_center = (596, 131) if family == "PlayStation" else (576, 104)
+        dpad_center = (571, 103) if family == "PlayStation" else (607, 142)
+        stick(*left_center, pad.left_stick if pad else (0, 0), "ls" in buttons)
+        stick(697, 143, pad.right_stick if pad else (0, 0), "rs" in buttons)
+        dx, dy = dpad_center
+        for key, offset_x, offset_y in (("up", 0, -11), ("down", 0, 11),
+                                        ("dleft", -11, 0), ("dright", 11, 0)):
+            x, y = dx + offset_x, dy + offset_y
+            canvas.create_rectangle(x - 5, y - 5, x + 5, y + 5,
+                                    fill=accent if key in buttons else key_fill, outline="")
+        for key, label, x, y in (
+            ("south", labels[0], 750, 132), ("east", labels[1], 776, 107),
+            ("west", labels[2], 724, 107), ("north", labels[3], 750, 82),
+        ):
+            canvas.create_oval(x - 12, y - 12, x + 12, y + 12,
+                               fill=accent if key in buttons else key_fill, outline="")
+            canvas.create_text(x, y, text=label if family != "Gamepad" else label[0],
+                               fill=key_fill if key in buttons else muted, font=("Segoe UI Symbol", 11, "bold"))
+        lt, rt = pad.triggers if pad else (0, 0)
+        for x, y, label, active in (
+            (357, 74, labels[4], "left" in buttons), (357, 112, labels[6], lt > 0.1),
+            (357, 150, labels[8], "back" in buttons), (832, 74, labels[5], "right" in buttons),
+            (832, 112, labels[7], rt > 0.1), (832, 150, labels[9], "start" in buttons),
+        ):
+            tile(x, y, 108, label, active)
 
 
 def main():

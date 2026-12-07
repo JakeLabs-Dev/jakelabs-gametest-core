@@ -13,6 +13,7 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = []
 
 [project.optional-dependencies]
+gamepad = ["pygame>=2.6.1,<2.7"]
 video = ["numpy>=1.26,<3", "opencv-python-headless>=4.10,<5"]
 windows = ["vgamepad>=0.1,<1; sys_platform == 'win32'"]
 

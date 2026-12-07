@@ -147,6 +147,7 @@ def export_report(destination, ffmpeg):
             bundle.write(clip, arcname="replay.mp4")
             bundle.write(SPEC_PATH, arcname="controller-scenario.json")
             bundle.write(GAME_SOURCE, arcname="platformer_game.py")
+            bundle.write(GAME_SOURCE.with_name("platformer_input.py"), arcname="platformer_input.py")
             for name in ("LICENSE", "NOTICE"):
                 bundle.write(GAME_SOURCE.parents[1] / name, arcname=name)
             bundle.writestr("controller-trace.json", json.dumps(run, indent=2) + "\n")

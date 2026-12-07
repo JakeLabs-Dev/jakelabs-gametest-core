@@ -57,3 +57,22 @@ python -m examples.platformer_report platformer-bug.zip
 ```
 
 Use `--ffmpeg /path/to/ffmpeg` if the tool is outside PATH. The exporter reruns the broken-jump test and creates a new ZIP. Extract it and open `report.html` to see expected and observed behavior, the first fall in test time, and the link to that moment in the clip. The ZIP also contains the controller trace, test scenario, and playable game source.
+
+### Play with a keyboard or controller
+
+The playable window shows held keyboard keys and live controller inputs side by side. Keyboard controls work without optional packages. To enable Xbox, PlayStation, or another SDL-mapped controller when running from source, install `.[gamepad]` into the Python environment that launches the game:
+
+```text
+python -m pip install ".[gamepad]"
+python -m examples.platformer_game
+```
+
+| Action | Keyboard | Xbox | PlayStation |
+| --- | --- | --- | --- |
+| Move | Left / Right or A / D | Left stick or D-pad | Left stick or D-pad |
+| Crouch | Down or S | Stick or D-pad down | Stick or D-pad down |
+| Jump | Space | A | Cross |
+| Interact | E | B | Circle |
+| Restart | R | Menu / Start | Options |
+
+The overlay uses the active device name and the controller family that SDL reports. It switches when another controller is used. Devices that expose an Xbox emulation profile appear as Xbox. The live inputs control the game only when its window has focus. In the Windows download, run `SETUP-CONTROLLER.cmd` once before opening `PLAY.cmd` to enable controllers.

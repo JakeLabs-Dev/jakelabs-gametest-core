@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Show live keyboard and SDL controller inputs in the platformer with Xbox and PlayStation layouts.
+
 ## 0.1.0.dev3 platformer preview
 
 - Add a driver-free platformer movement test with an ignored-jump regression.
