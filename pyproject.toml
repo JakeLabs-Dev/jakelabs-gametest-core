@@ -12,6 +12,11 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/JakeLabs-Dev/jakelabs-gametest-core"
+Repository = "https://github.com/JakeLabs-Dev/jakelabs-gametest-core"
+Issues = "https://github.com/JakeLabs-Dev/jakelabs-gametest-core/issues"
+
 [project.optional-dependencies]
 gamepad = ["pygame>=2.6.1,<2.7"]
 video = ["numpy>=1.26,<3", "opencv-python-headless>=4.10,<5"]
